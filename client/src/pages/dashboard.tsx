@@ -129,7 +129,7 @@ export default function Dashboard() {
         const blob = new Blob([bytes], { type: "audio/mp3" });
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
-        audio.play().catch(() => {});
+        audio.play().catch(() => { });
         audio.onended = () => URL.revokeObjectURL(url);
       } catch {
         // ignore audio errors
@@ -154,7 +154,7 @@ export default function Dashboard() {
           setGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
           setGpsAvailable(true);
         },
-        () => {}
+        () => { }
       );
 
       return () => navigator.geolocation.clearWatch(watchId);
@@ -274,6 +274,22 @@ export default function Dashboard() {
           setIsDrowsy(true);
 
           const currentTime = Date.now();
+          // if (currentTime - lastAlertTimeRef.current > DEBOUNCE_MS) {
+          //   lastAlertTimeRef.current = currentTime;
+          //   alertCountRef.current += 1;
+
+          //   createEventMutation.mutate({
+          //     earValue: avgEAR,
+          //     fatigueDetected: true,
+          //     driverName,
+          //     latitude: gpsCoords?.lat ?? null,
+          //     longitude: gpsCoords?.lng ?? null,
+          //   });
+
+          //   voiceAlertMutation.mutate(
+          //     "Warning! Driver fatigue detected. Please take a break."
+          //   );
+          // }
           if (currentTime - lastAlertTimeRef.current > DEBOUNCE_MS) {
             lastAlertTimeRef.current = currentTime;
             alertCountRef.current += 1;
@@ -286,10 +302,16 @@ export default function Dashboard() {
               longitude: gpsCoords?.lng ?? null,
             });
 
-            voiceAlertMutation.mutate(
+            const speech = new SpeechSynthesisUtterance(
               "Warning! Driver fatigue detected. Please take a break."
             );
+            speech.rate = 1;
+            speech.pitch = 1;
+            speech.volume = 1;
+
+            window.speechSynthesis.speak(speech);
           }
+
         }
       } else {
         drowsyFrameCountRef.current = 0;
